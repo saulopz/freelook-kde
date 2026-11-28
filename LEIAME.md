@@ -150,9 +150,10 @@ teste da decoração QML, os geradores do estilo do Plasma e a galeria do tema G
 - O calendário e alguns outros widgets do Plasma ainda vêm do Breeze.
 - Depois de atualizar a decoração das janelas, saia e entre na sessão: o KWin
   mantém a decoração que carregou no login.
-- FreeLook Noturno: os programas em GTK, menos o Firefox, só trocam entre dia
-  e noite quando reabertos, porque o GTK 3 lê a preferência pelo escuro ao
-  iniciar.
+- FreeLook Noturno: os programas em GTK 3 só trocam entre dia e noite quando
+  reabertos, porque o GTK 3 lê a preferência pelo escuro ao iniciar. O
+  Firefox, o Thunderbird e o GIMP 3.2 (com o esquema *Cores do sistema*)
+  acompanham na hora, com código próprio.
 - Programas em GTK 4 e libadwaita (a maioria dos aplicativos novos do GNOME)
   mantêm o visual deles: a libadwaita não aceita temas.
 - No GTK 3, o ▲ e o ▼ do elevador são só marcas: arraste o elevador ou clique

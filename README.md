@@ -213,8 +213,10 @@ files that are part of the project.
 - Calendars and a few other Plasma widgets still come from Breeze.
 - After updating the window decoration, log out and in again: KWin keeps the
   decoration it loaded at login.
-- FreeLook Night: GTK programs, except Firefox, only switch between day and
-  night when reopened, since GTK 3 reads the dark preference when it starts.
+- FreeLook Night: GTK 3 programs only switch between day and night when
+  reopened, since GTK 3 reads the dark preference when it starts. Firefox,
+  Thunderbird and GIMP 3.2 (with the *System Colors* scheme) follow it at
+  once, with code of their own.
 - GTK 4 and libadwaita programs (most of the newer GNOME apps) keep their own
   look: libadwaita does not accept themes.
 - In GTK 3 the ▲ and ▼ on the elevator are only marks: drag the elevator or
