@@ -57,6 +57,16 @@ versions, each one tested on a real Plasma 6.8 session before the next.
   stage (in English or Portuguese) and a progress bar. One `Splash.qml`
   follows the color scheme, so it serves FreeLook and FreeLook Night;
   `uninstall.sh` sets the Breeze splash back.
+- Panels: the FreeLook global themes carry a desktop layout (the top-windows
+  bar), so applying FreeLook with *Desktop and window layout* builds the
+  Workspace panel, as Breeze builds its own. The top bars are 38 px high.
+- Panels: `freelook-panels`, installed in `~/.local/bin`, saves, loads, lists
+  and removes panel layouts by name, switches to the FreeLook layouts, and
+  imports saved panels kept elsewhere. Loading keeps the current wallpaper:
+  it reads each screen's wallpaper through Plasma's scripting interface before
+  restarting Plasma and sets it again afterwards, whatever wallpaper the saved
+  panels had. Its interface follows a script Saulo already used.
+  `tools/try-panel.sh` now calls it.
 - Konsole: the FreeLook Amber color scheme, in the spirit of the amber
   phosphor terminals. To stay retro without becoming flat, its colors are
   all amber, from deep orange to cream, and tell things apart by brightness,

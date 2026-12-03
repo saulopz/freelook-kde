@@ -161,7 +161,10 @@ for path in \
     "$DATA/icons/FreeLook" \
     "$HOME/.icons/FreeLook" \
     "$HOME/.local/lib/qt6/plugins/styles/libfreelook.so" \
-    "$CONFIG/plasma-workspace/env/freelook.sh"
+    "$CONFIG/plasma-workspace/env/freelook.sh" \
+    "$HOME/.local/bin/freelook-panels" \
+    "$DATA/freelook/panels" \
+    "$DATA/freelook/workspace-button.svg"
 do
     if [ -e "$path" ]; then
         rm -rf "$path"
@@ -169,4 +172,7 @@ do
     fi
 done
 
+if [ -d "$DATA/freelook/panel-backups" ]; then
+    echo "    kept your saved panels in $DATA/freelook/panel-backups"
+fi
 echo "==> Done. Log out and back in to make sure no application still uses FreeLook."

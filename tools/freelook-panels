@@ -1,0 +1,269 @@
+#!/bin/sh
+# freelook-panels: save, load and switch Plasma panel layouts.
+#
+#   freelook-panels save [name]     save the current panels (default name: date and time)
+#   freelook-panels load [name]     put saved panels back (default: the last one saved)
+#   freelook-panels list            list the saved panels
+#   freelook-panels remove <name>   delete saved panels
+#   freelook-panels import <folder> copy saved panels kept elsewhere (one folder per name)
+#   freelook-panels layout <name>   switch to a FreeLook layout (saves the current panels first)
+#   freelook-panels layouts         list the FreeLook layouts
+#
+# Saved panels are the two files where Plasma keeps them (plasmashellrc and
+# plasma-org.kde.plasma.desktop-appletsrc), in
+# ~/.local/share/freelook/panel-backups/<name>/. The first panels saved before
+# a layout switch are also kept as "original".
+#
+# Loading panels keeps your current wallpaper: before restarting Plasma, the
+# wallpaper of each screen is read through Plasma's scripting interface, and
+# it is set again afterwards, whatever wallpaper the saved panels had.
+#
+# SPDX-FileCopyrightText: 2026 Saulo Popov Zambiasi <saulo.popov.zambiasi@ufsc.br>
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
+BACKUPS="$DATA/freelook/panel-backups"
+FILES="plasma-org.kde.plasma.desktop-appletsrc plasmashellrc"
+
+# The layouts: next to this script in the source tree, or where install.sh
+# puts them.
+if [ -f "$HERE/../plasma/panels/common.js" ]; then
+    LAYOUTS=$(cd "$HERE/../plasma/panels" && pwd)
+    SAVED_WIDGETS="$HERE/panel_saved_widgets.py"
+else
+    LAYOUTS="$DATA/freelook/panels"
+    SAVED_WIDGETS="$LAYOUTS/panel_saved_widgets.py"
+fi
+
+usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
+die() { echo "$*" >&2; exit 1; }
+
+# ---------------------------------------------------------------- D-Bus
+# Runs a Plasma script and prints what the script printed: with qdbus (named
+# qdbus6 or qdbus-qt6 on some distributions) or, failing that, with dbus-send.
+evaluate_script() {   # evaluate_script <script text>
+    for q in qdbus6 qdbus-qt6 qdbus; do
+        if command -v "$q" >/dev/null 2>&1; then
+            "$q" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"
+            return
+        fi
+    done
+    if command -v dbus-send >/dev/null 2>&1; then
+        dbus-send --session --print-reply=literal --dest=org.kde.plasmashell /PlasmaShell \
+            org.kde.PlasmaShell.evaluateScript string:"$1" | sed 's/^ *//'
+        return
+    fi
+    die "No D-Bus tool found (qdbus6, qdbus-qt6, qdbus or dbus-send)."
+}
+
+# ---------------------------------------------------------------- Plasma
+stop_shell() {
+    # plasmashell writes its configuration when it quits, so stop it first.
+    if systemctl --user is-active --quiet plasma-plasmashell.service 2>/dev/null; then
+        systemctl --user stop plasma-plasmashell.service
+    elif command -v kquitapp6 >/dev/null 2>&1; then
+        kquitapp6 plasmashell >/dev/null 2>&1 || true
+    else
+        pkill -x plasmashell 2>/dev/null || true
+    fi
+    sleep 2
+}
+
+start_shell() {
+    if systemctl --user cat plasma-plasmashell.service >/dev/null 2>&1; then
+        systemctl --user start plasma-plasmashell.service
+    elif command -v kstart >/dev/null 2>&1; then
+        kstart plasmashell >/dev/null 2>&1
+    else
+        setsid plasmashell >/dev/null 2>&1 &
+    fi
+    # Wait until Plasma answers scripts (up to 30 seconds).
+    i=0
+    while [ $i -lt 30 ]; do
+        if [ "$(evaluate_script 'print("ready")' 2>/dev/null)" = ready ]; then
+            return 0
+        fi
+        sleep 1
+        i=$((i + 1))
+    done
+    echo "Plasma did not answer after 30 seconds; the wallpaper was not set again." >&2
+    return 1
+}
+
+# A Plasma script that prints, for each desktop, a line of script that sets
+# its wallpaper again: plugin and every setting, keyed by screen, so it does
+# not depend on how Plasma numbers its containments.
+WALLPAPER_READ='
+var out = [];
+desktops().forEach(function (d) {
+    var plugin = d.wallpaperPlugin;
+    d.currentConfigGroup = ["Wallpaper", plugin, "General"];
+    var settings = {};
+    d.configKeys.forEach(function (key) { settings[key] = d.readConfig(key); });
+    out.push("setWallpaper(" + d.screen + ", " + JSON.stringify(plugin) + ", "
+             + JSON.stringify(settings) + ");");
+});
+print(out.join("\n"));
+'
+WALLPAPER_WRITE='
+function setWallpaper(screen, plugin, settings) {
+    desktops().forEach(function (d) {
+        if (d.screen !== screen) {
+            return;
+        }
+        d.wallpaperPlugin = plugin;
+        d.currentConfigGroup = ["Wallpaper", plugin, "General"];
+        for (var key in settings) {
+            d.writeConfig(key, settings[key]);
+        }
+        d.reloadConfig();
+    });
+}
+'
+
+# ---------------------------------------------------------------- saved panels
+check_name() {
+    case "$1" in
+        ""|*/*|.*) die "Invalid name: '$1'" ;;
+    esac
+}
+
+save_panels() {   # save_panels <name>
+    check_name "$1"
+    dir="$BACKUPS/$1"
+    [ -d "$dir" ] && replaced=yes || replaced=no
+    mkdir -p "$dir"
+    for f in $FILES; do
+        [ -f "$CONFIG/$f" ] && cp "$CONFIG/$f" "$dir/$f"
+    done
+    ln -sfn "$1" "$BACKUPS/latest"
+    if [ "$replaced" = yes ]; then
+        echo "Panels saved as '$1' (replacing the earlier '$1')."
+    else
+        echo "Panels saved as '$1'."
+    fi
+}
+
+load_panels() {   # load_panels <name or directory>
+    case "$1" in
+        */*) dir=${1%/} ;;
+        *) dir="$BACKUPS/$1" ;;
+    esac
+    [ -f "$dir/plasma-org.kde.plasma.desktop-appletsrc" ] ||
+        die "No saved panels named '$1'. See: $(basename "$0") list"
+    echo "Loading the panels '$(basename "$dir")'..."
+    wallpaper=$(evaluate_script "$WALLPAPER_READ" 2>/dev/null || true)
+    stop_shell
+    for f in $FILES; do
+        [ -f "$dir/$f" ] && cp "$dir/$f" "$CONFIG/$f"
+    done
+    if start_shell && [ -n "$wallpaper" ]; then
+        evaluate_script "$WALLPAPER_WRITE
+$wallpaper" >/dev/null
+    fi
+    echo "Done."
+}
+
+list_panels() {
+    [ -d "$BACKUPS" ] || { echo "No saved panels yet."; return; }
+    latest=$(readlink "$BACKUPS/latest" 2>/dev/null || true)
+    found=no
+    for dir in "$BACKUPS"/*/; do
+        [ -d "$dir" ] || continue
+        name=$(basename "$dir")
+        [ "$name" = latest ] && continue
+        found=yes
+        note=""
+        [ "$name" = "$latest" ] && note="  (last saved)"
+        [ "$name" = original ] && note="  (your panels before the first FreeLook layout)"
+        echo "  $name$note"
+    done
+    [ "$found" = yes ] || echo "No saved panels yet."
+}
+
+remove_panels() {   # remove_panels <name>
+    check_name "$1"
+    [ "$1" = latest ] && die "'latest' is only a pointer to the last panels saved."
+    [ -d "$BACKUPS/$1" ] || die "No saved panels named '$1'."
+    [ "$(readlink "$BACKUPS/latest" 2>/dev/null)" = "$1" ] && rm -f "$BACKUPS/latest"
+    rm -rf "${BACKUPS:?}/$1"
+    echo "Saved panels '$1' removed."
+}
+
+import_panels() {   # import_panels <folder>
+    [ -n "$1" ] && [ -d "$1" ] || die "No folder '$1'."
+    src=$(cd "$1" && pwd)
+    mkdir -p "$BACKUPS"
+    count=0
+    for dir in "$src"/*/; do
+        [ -d "$dir" ] || continue
+        name=$(basename "$dir")
+        [ -L "${dir%/}" ] && continue                      # a pointer, like 'latest'
+        [ -f "$dir/plasma-org.kde.plasma.desktop-appletsrc" ] || continue
+        if [ -e "$BACKUPS/$name" ]; then
+            echo "  $name: skipped, there are already saved panels with this name"
+            continue
+        fi
+        mkdir -p "$BACKUPS/$name"
+        for f in $FILES; do
+            [ -f "$dir/$f" ] && cp "$dir/$f" "$BACKUPS/$name/$f"
+        done
+        echo "  $name: copied"
+        count=$((count + 1))
+    done
+    echo "$count saved panels imported. The folder $src was not changed."
+}
+
+# ---------------------------------------------------------------- FreeLook layouts
+list_layouts() {
+    for f in "$LAYOUTS"/*.js; do
+        name=$(basename "$f" .js)
+        [ "$name" = common ] && continue
+        printf '  %-20s %s\n' "$name" "$(head -n 1 "$f" | sed 's#^// *##')"
+    done
+}
+
+switch_layout() {   # switch_layout <name>
+    layout="$LAYOUTS/$1.js"
+    if [ -z "$1" ] || [ "$1" = common ] || [ ! -f "$layout" ]; then
+        echo "Unknown layout: '$1'. Layouts:" >&2
+        list_layouts >&2
+        exit 2
+    fi
+    save_panels "$(date +%Y%m%d-%H%M%S)"
+    if [ ! -d "$BACKUPS/original" ]; then
+        cp -r "$BACKUPS/$(readlink "$BACKUPS/latest")" "$BACKUPS/original"
+        echo "Also kept as 'original': your panels before the first FreeLook layout."
+    fi
+    echo "Switching to the '$1' layout..."
+    # The clock and weather settings come from your own (original) panels.
+    saved=""
+    if command -v python3 >/dev/null 2>&1 && [ -f "$SAVED_WIDGETS" ] &&
+       [ -f "$BACKUPS/original/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+        saved=$(python3 "$SAVED_WIDGETS" \
+            "$BACKUPS/original/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null || true)
+    fi
+    # The picture for the "Workspace ▽" button.
+    mkdir -p "$DATA/freelook"
+    cp "$LAYOUTS/workspace-button.svg" "$DATA/freelook/workspace-button.svg"
+    button="var workspaceButton = \"$DATA/freelook/workspace-button.svg\";"
+    script=$(printf '%s\n%s\n' "$saved" "$button"; cat "$LAYOUTS/common.js" "$layout")
+    evaluate_script "$script" >/dev/null
+    echo "Done. To go back: $(basename "$0") load original"
+}
+
+# ---------------------------------------------------------------- main
+case "$1" in
+    save)    save_panels "${2:-$(date +%Y%m%d-%H%M%S)}" ;;
+    load)    load_panels "${2:-latest}" ;;
+    list)    list_panels ;;
+    remove)  remove_panels "$2" ;;
+    import)  import_panels "$2" ;;
+    layout)  switch_layout "$2" ;;
+    layouts) list_layouts ;;
+    ""|-h|--help|help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

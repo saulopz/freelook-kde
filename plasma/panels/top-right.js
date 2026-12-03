@@ -1,7 +1,7 @@
 // Top bar for menus and status: [Workspace ▽] [Janelas ▽] ...... [tray] [clock]
 // Right column for the work: task buttons and the pager.
 removePanels();
-var top = makePanel("top", 30);
+var top = makePanel("top", 38);
 addWorkspaceMenu(top, true);
 addWindowMenu(top);
 addRightSide(top, false);

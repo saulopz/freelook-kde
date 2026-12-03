@@ -110,6 +110,31 @@ Opções: `--no-style` pula a compilação do C++; `--help` mostra todas.
 O tema global também define as fontes (Go, Go Bold nos títulos, Go Mono). Para
 manter as suas, escolha-as de novo em *Configurações do Sistema → Texto e Fontes*.
 
+### Painéis
+
+Os temas globais do FreeLook trazem um layout de área de trabalho: uma barra no
+alto com o menu "Workspace ▽", a lista de janelas, o paginador, a bandeja e o
+relógio. Como em qualquer tema global, ele só substitui os seus painéis se você
+marcar *Layout da área de trabalho e das janelas* ao aplicá-lo.
+
+O `install.sh` também instala o `freelook-panels`, para guardar os seus painéis
+e experimentar os outros layouts do FreeLook:
+
+```sh
+freelook-panels save trabalho    # guarda os painéis atuais como "trabalho"
+freelook-panels load trabalho    # traz de volta (o papel de parede fica)
+freelook-panels list             # os painéis guardados
+freelook-panels remove trabalho
+freelook-panels layouts          # os layouts do FreeLook
+freelook-panels layout top-tasks # troca (os painéis atuais são guardados antes)
+freelook-panels load original    # seus painéis antes do primeiro layout FreeLook
+```
+
+Os painéis guardados ficam em `~/.local/share/freelook/panel-backups/`, uma
+pasta por nome. Se você guarda cópias do `plasmashellrc` e do
+`plasma-org.kde.plasma.desktop-appletsrc` em outro lugar, uma pasta por nome,
+`freelook-panels import <pasta>` as copia sem mexer na pasta.
+
 ## Desinstalar
 
 ```sh
@@ -134,9 +159,9 @@ nas Configurações do Sistema têm tradução para o português.
 Para limpar o que a compilação e os testes geram, use `./clean.sh`: ele mostra
 o que vai apagar, pede confirmação e nunca mexe nos arquivos do projeto.
 
-Os painéis experimentais (barra em cima, na direita ou nos dois lugares) estão
-em `plasma/panels/`. Para testar: `tools/try-panel.sh top-windows` (ou outra
-variante); para voltar aos seus painéis: `tools/try-panel.sh --restore`.
+Os layouts de painel (barra em cima, na direita ou nos dois lugares) estão em
+`plasma/panels/`. O `install.sh` monta com eles o layout dos temas globais e
+instala o `tools/freelook-panels`, que também roda direto da pasta do projeto.
 
 Os detalhes de como testar cada peça (a galeria do estilo C++, o ambiente de
 teste da decoração QML, os geradores do estilo do Plasma e a galeria do tema GTK) estão no
