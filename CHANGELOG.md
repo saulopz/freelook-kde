@@ -69,6 +69,13 @@ versions, each one tested on a real Plasma 6.8 session before the next.
   made before a layout switch go to `auto/` (the last five are kept) and stay
   out of the list unless asked for (`list --all`).
   `tools/try-panel.sh` now calls it.
+- Fonts: the global themes no longer set fonts. They set Go at size 10, so
+  applying FreeLook, and every automatic switch between day and night,
+  brought everyone's font size back to 10, a barrier for anyone who needs
+  larger text (found by Saulo, whose text kept shrinking). `install.sh
+  --apply` now changes only the font families to Go, Go Mono and bold Go, and
+  `uninstall.sh` changes them back to Noto Sans and Hack; both keep every
+  size.
 - Konsole: the FreeLook Amber color scheme, in the spirit of the amber
   phosphor terminals. To stay retro without becoming flat, its colors are
   all amber, from deep orange to cream, and tell things apart by brightness,

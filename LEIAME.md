@@ -108,8 +108,11 @@ acharem o estilo (ele fica em `~/.local/lib/qt6/plugins`, anunciado pelo
 
 Opções: `--no-style` pula a compilação do C++; `--help` mostra todas.
 
-O tema global também define as fontes (Go, Go Bold nos títulos, Go Mono). Para
-manter as suas, escolha-as de novo em *Configurações do Sistema → Texto e Fontes*.
+As fontes Go são instaladas, mas os temas globais não definem fontes, para que
+o tamanho das suas letras nunca mude, nem quando o dia vira noite. O
+`./install.sh --apply` troca as famílias para Go (Go Mono na largura fixa, Go
+em negrito nos títulos das janelas) e mantém todos os tamanhos. Para fazer à
+mão, escolha a Go em *Configurações do Sistema → Texto e Fontes*.
 
 ### Painéis
 

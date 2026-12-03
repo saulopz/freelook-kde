@@ -107,8 +107,11 @@ The first time, log out and back in so every application finds the style
 
 Options: `--no-style` skips the C++ build; `--help` lists everything.
 
-The global theme also sets the fonts (Go, Go Bold for titles, Go Mono). To keep
-your own fonts, choose them again in *System Settings > Text & Fonts*.
+The Go fonts are installed, but the global themes do not set fonts, so that
+your font sizes never change, not even when day turns into night.
+`./install.sh --apply` switches the families to Go (Go Mono for fixed width,
+bold Go for window titles) and keeps every size. To do it by hand, choose Go in
+*System Settings > Text & Fonts*.
 
 ### Panels
 

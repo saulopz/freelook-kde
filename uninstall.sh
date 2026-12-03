@@ -90,15 +90,25 @@ if [ -f "$GTK_SETTINGS" ] && grep -q '^gtk-theme-name *= *FreeLook *$' "$GTK_SET
 fi
 
 # Fonts: if the session uses the Go fonts installed by FreeLook, go back to
-# Plasma's default fonts (removing the keys restores the defaults).
+# Plasma's default families (Noto Sans, Hack), keeping each font's size.
 if [ "$(read_setting kdeglobals General font | cut -d, -f1)" = "Go" ]; then
     for tool in kwriteconfig6 kwriteconfig5; do
         if command -v "$tool" >/dev/null 2>&1; then
-            for key in font menuFont toolBarFont smallestReadableFont fixed; do
-                "$tool" --file kdeglobals --group General --key "$key" --delete
+            for entry in General:font General:menuFont General:toolBarFont \
+                         General:smallestReadableFont General:fixed WM:activeFont; do
+                group=${entry%%:*}
+                key=${entry#*:}
+                current=$(read_setting kdeglobals "$group" "$key")
+                [ -n "$current" ] || continue
+                case "$current" in
+                    "Go Mono,"*) family="Hack" ;;
+                    Go,*) family="Noto Sans" ;;
+                    *) continue ;;
+                esac
+                "$tool" --notify --file kdeglobals --group "$group" --key "$key" \
+                    "$(echo "$current" | sed "s/^[^,]*/$family/")"
             done
-            "$tool" --file kdeglobals --group WM --key activeFont --delete
-            echo "==> Fonts set back to the Plasma defaults"
+            echo "==> Fonts set back to Noto Sans and Hack (sizes kept)"
             break
         fi
     done

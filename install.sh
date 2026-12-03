@@ -2,8 +2,8 @@
 # FreeLook installer: installs everything for the current user (no root needed).
 #
 #   ./install.sh             install all components
-#   ./install.sh --apply     install and switch to the FreeLook global theme
-#                            (and the FreeLook GTK theme)
+#   ./install.sh --apply     install and switch to the FreeLook global theme,
+#                            the FreeLook GTK theme and the Go fonts (sizes kept)
 #   ./install.sh --no-style  skip building the C++ application style
 #
 # SPDX-FileCopyrightText: 2026 Saulo Popov Zambiasi <saulo.popov.zambiasi@ufsc.br>
@@ -91,6 +91,34 @@ if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f "$DATA/fonts/FreeLook" >/dev/null 2>&1 || true
 fi
 
+# Switches the fonts to the Go family, keeping each font's size and the rest
+# of its settings: only the family name changes. (The global themes do not set
+# fonts, so that switching between day and night never changes their size.)
+set_go_fonts() {
+    for tool in kwriteconfig6 kwriteconfig5; do
+        command -v "$tool" >/dev/null 2>&1 || continue
+        reader=$(echo "$tool" | sed 's/write/read/')
+        while read -r group key family default; do
+            [ "$group" = "#" ] && continue
+            current=$("$reader" --file kdeglobals --group "$group" --key "$key" 2>/dev/null || true)
+            [ -n "$current" ] || current=$(echo "$default" | tr _ ' ')
+            family=$(echo "$family" | tr _ ' ')
+            "$tool" --notify --file kdeglobals --group "$group" --key "$key" \
+                "$(echo "$current" | sed "s/^[^,]*/$family/")"
+        done <<EOF
+# group key family default (an underscore stands for a space)
+General font Go Noto_Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+General menuFont Go Noto_Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+General toolBarFont Go Noto_Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+General smallestReadableFont Go Noto_Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+General fixed Go_Mono Hack,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+WM activeFont Go Noto_Sans,10,-1,5,700,0,0,0,0,0,0,0,0,0,0,1
+EOF
+        return 0
+    done
+    echo "    kwriteconfig6 not found: choose the Go fonts in System Settings > Text & Fonts."
+}
+
 # Sets the GTK theme the way System Settings does (through the KDE GTK
 # configuration service), or writes the settings directly as a fallback.
 set_gtk_theme() {   # set_gtk_theme <name>
@@ -175,6 +203,8 @@ if [ "$APPLY" = 1 ]; then
     if command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
         plasma-apply-wallpaperimage "$DATA/wallpapers/FreeLook" >/dev/null 2>&1 || true
     fi
+    step "Switching the fonts to the Go family (your font sizes stay)"
+    set_go_fonts
     step "Applying the FreeLook GTK theme"
     set_gtk_theme FreeLook
     echo "    GTK programs pick it up when they start again."
