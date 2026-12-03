@@ -65,7 +65,9 @@ versions, each one tested on a real Plasma 6.8 session before the next.
   imports saved panels kept elsewhere. Loading keeps the current wallpaper:
   it reads each screen's wallpaper through Plasma's scripting interface before
   restarting Plasma and sets it again afterwards, whatever wallpaper the saved
-  panels had. Its interface follows a script Saulo already used.
+  panels had. Its interface follows a script Saulo already used. The copies
+  made before a layout switch go to `auto/` (the last five are kept) and stay
+  out of the list unless asked for (`list --all`).
   `tools/try-panel.sh` now calls it.
 - Konsole: the FreeLook Amber color scheme, in the spirit of the amber
   phosphor terminals. To stay retro without becoming flat, its colors are

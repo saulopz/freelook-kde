@@ -3,7 +3,7 @@
 #
 #   freelook-panels save [name]     save the current panels (default name: date and time)
 #   freelook-panels load [name]     put saved panels back (default: the last one saved)
-#   freelook-panels list            list the saved panels
+#   freelook-panels list [--all]    list the saved panels (--all: with the automatic copies)
 #   freelook-panels remove <name>   delete saved panels
 #   freelook-panels import <folder> copy saved panels kept elsewhere (one folder per name)
 #   freelook-panels layout <name>   switch to a FreeLook layout (saves the current panels first)
@@ -11,8 +11,9 @@
 #
 # Saved panels are the two files where Plasma keeps them (plasmashellrc and
 # plasma-org.kde.plasma.desktop-appletsrc), in
-# ~/.local/share/freelook/panel-backups/<name>/. The first panels saved before
-# a layout switch are also kept as "original".
+# ~/.local/share/freelook/panel-backups/<name>/. Before a layout switch the
+# current panels are copied to auto/<date-time>/ (the last 5 are kept); the
+# first ones are also kept as "original".
 #
 # Loading panels keeps your current wallpaper: before restarting Plasma, the
 # wallpaper of each screen is read through Plasma's scripting interface, and
@@ -26,6 +27,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
 BACKUPS="$DATA/freelook/panel-backups"
+AUTO="$BACKUPS/auto"
+KEEP_AUTO=5
 FILES="plasma-org.kde.plasma.desktop-appletsrc plasmashellrc"
 
 # The layouts: next to this script in the source tree, or where install.sh
@@ -127,18 +130,36 @@ function setWallpaper(screen, plugin, settings) {
 # ---------------------------------------------------------------- saved panels
 check_name() {
     case "$1" in
-        ""|*/*|.*) die "Invalid name: '$1'" ;;
+        ""|*/*|.*|auto|latest) die "Invalid name: '$1'" ;;
     esac
+}
+
+copy_current() {   # copy_current <directory>
+    mkdir -p "$1"
+    for f in $FILES; do
+        [ -f "$CONFIG/$f" ] && cp "$CONFIG/$f" "$1/$f"
+    done
+}
+
+# Automatic copies: auto/<date-time>, newest last; only the last KEEP_AUTO stay.
+# Copies made by earlier versions at the top level move in here first.
+tidy_auto() {
+    mkdir -p "$AUTO"
+    for dir in "$BACKUPS"/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]; do
+        [ -d "$dir" ] && [ ! -L "$dir" ] && mv "$dir" "$AUTO/"
+    done
+    count=$(find "$AUTO" -mindepth 1 -maxdepth 1 -type d | wc -l)
+    if [ "$count" -gt "$KEEP_AUTO" ]; then
+        find "$AUTO" -mindepth 1 -maxdepth 1 -type d | sort | head -n $((count - KEEP_AUTO)) |
+            while read -r old; do rm -rf "$old"; done
+    fi
 }
 
 save_panels() {   # save_panels <name>
     check_name "$1"
     dir="$BACKUPS/$1"
     [ -d "$dir" ] && replaced=yes || replaced=no
-    mkdir -p "$dir"
-    for f in $FILES; do
-        [ -f "$CONFIG/$f" ] && cp "$CONFIG/$f" "$dir/$f"
-    done
+    copy_current "$dir"
     ln -sfn "$1" "$BACKUPS/latest"
     if [ "$replaced" = yes ]; then
         echo "Panels saved as '$1' (replacing the earlier '$1')."
@@ -147,11 +168,12 @@ save_panels() {   # save_panels <name>
     fi
 }
 
-load_panels() {   # load_panels <name or directory>
-    case "$1" in
-        */*) dir=${1%/} ;;
-        *) dir="$BACKUPS/$1" ;;
-    esac
+load_panels() {   # load_panels <name, auto/<date-time> or directory>
+    if [ -d "$BACKUPS/$1" ]; then
+        dir="$BACKUPS/${1%/}"
+    else
+        dir=${1%/}
+    fi
     [ -f "$dir/plasma-org.kde.plasma.desktop-appletsrc" ] ||
         die "No saved panels named '$1'. See: $(basename "$0") list"
     echo "Loading the panels '$(basename "$dir")'..."
@@ -167,26 +189,40 @@ $wallpaper" >/dev/null
     echo "Done."
 }
 
-list_panels() {
+list_panels() {   # list_panels [--all]
     [ -d "$BACKUPS" ] || { echo "No saved panels yet."; return; }
+    tidy_auto
     latest=$(readlink "$BACKUPS/latest" 2>/dev/null || true)
     found=no
     for dir in "$BACKUPS"/*/; do
-        [ -d "$dir" ] || continue
         name=$(basename "$dir")
-        [ "$name" = latest ] && continue
+        [ -d "$dir" ] && [ ! -L "${dir%/}" ] && [ "$name" != auto ] || continue
         found=yes
         note=""
         [ "$name" = "$latest" ] && note="  (last saved)"
         [ "$name" = original ] && note="  (your panels before the first FreeLook layout)"
         echo "  $name$note"
     done
-    [ "$found" = yes ] || echo "No saved panels yet."
+    [ "$found" = yes ] || echo "No saved panels with a name yet."
+    autos=$(find "$AUTO" -mindepth 1 -maxdepth 1 -type d | sort)
+    if [ "$1" = --all ]; then
+        for dir in $autos; do
+            name="auto/$(basename "$dir")"
+            note=""
+            [ "$name" = "$latest" ] && note="  (last saved)"
+            echo "  $name$note"
+        done
+    elif [ -n "$autos" ]; then
+        echo "  and $(echo "$autos" | wc -l) automatic copies from layout switches (list --all)"
+    fi
 }
 
-remove_panels() {   # remove_panels <name>
-    check_name "$1"
+remove_panels() {   # remove_panels <name or auto/<date-time>>
     [ "$1" = latest ] && die "'latest' is only a pointer to the last panels saved."
+    case "$1" in
+        auto/[0-9]*) ;;
+        *) check_name "$1" ;;
+    esac
     [ -d "$BACKUPS/$1" ] || die "No saved panels named '$1'."
     [ "$(readlink "$BACKUPS/latest" 2>/dev/null)" = "$1" ] && rm -f "$BACKUPS/latest"
     rm -rf "${BACKUPS:?}/$1"
@@ -233,11 +269,15 @@ switch_layout() {   # switch_layout <name>
         list_layouts >&2
         exit 2
     fi
-    save_panels "$(date +%Y%m%d-%H%M%S)"
+    stamp=$(date +%Y%m%d-%H%M%S)
+    copy_current "$AUTO/$stamp"
+    ln -sfn "auto/$stamp" "$BACKUPS/latest"
+    echo "Current panels copied to auto/$stamp."
     if [ ! -d "$BACKUPS/original" ]; then
-        cp -r "$BACKUPS/$(readlink "$BACKUPS/latest")" "$BACKUPS/original"
+        cp -r "$AUTO/$stamp" "$BACKUPS/original"
         echo "Also kept as 'original': your panels before the first FreeLook layout."
     fi
+    tidy_auto
     echo "Switching to the '$1' layout..."
     # The clock and weather settings come from your own (original) panels.
     saved=""
@@ -252,14 +292,15 @@ switch_layout() {   # switch_layout <name>
     button="var workspaceButton = \"$DATA/freelook/workspace-button.svg\";"
     script=$(printf '%s\n%s\n' "$saved" "$button"; cat "$LAYOUTS/common.js" "$layout")
     evaluate_script "$script" >/dev/null
-    echo "Done. To go back: $(basename "$0") load original"
+    echo "Done. To go back: $(basename "$0") load (the panels you had just now)"
+    echo "               or: $(basename "$0") load original"
 }
 
 # ---------------------------------------------------------------- main
 case "$1" in
     save)    save_panels "${2:-$(date +%Y%m%d-%H%M%S)}" ;;
     load)    load_panels "${2:-latest}" ;;
-    list)    list_panels ;;
+    list)    list_panels "$2" ;;
     remove)  remove_panels "$2" ;;
     import)  import_panels "$2" ;;
     layout)  switch_layout "$2" ;;

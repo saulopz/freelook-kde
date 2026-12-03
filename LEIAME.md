@@ -123,7 +123,7 @@ e experimentar os outros layouts do FreeLook:
 ```sh
 freelook-panels save trabalho    # guarda os painéis atuais como "trabalho"
 freelook-panels load trabalho    # traz de volta (o papel de parede fica)
-freelook-panels list             # os painéis guardados
+freelook-panels list             # os painéis guardados (--all: com as cópias automáticas)
 freelook-panels remove trabalho
 freelook-panels layouts          # os layouts do FreeLook
 freelook-panels layout top-tasks # troca (os painéis atuais são guardados antes)
@@ -131,7 +131,10 @@ freelook-panels load original    # seus painéis antes do primeiro layout FreeLo
 ```
 
 Os painéis guardados ficam em `~/.local/share/freelook/panel-backups/`, uma
-pasta por nome. Se você guarda cópias do `plasmashellrc` e do
+pasta por nome. Antes de trocar de layout, os painéis atuais também são
+copiados para `auto/<data-hora>`; ficam as cinco últimas cópias, e
+`freelook-panels load` sem nome traz de volta os últimos painéis guardados,
+automáticos ou não. Se você guarda cópias do `plasmashellrc` e do
 `plasma-org.kde.plasma.desktop-appletsrc` em outro lugar, uma pasta por nome,
 `freelook-panels import <pasta>` as copia sem mexer na pasta.
 

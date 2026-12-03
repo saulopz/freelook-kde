@@ -122,7 +122,7 @@ the other FreeLook layouts:
 ```sh
 freelook-panels save work        # save the current panels as "work"
 freelook-panels load work        # put them back (your wallpaper stays)
-freelook-panels list             # the saved panels
+freelook-panels list             # the saved panels (--all: with the automatic copies)
 freelook-panels remove work
 freelook-panels layouts          # the FreeLook layouts
 freelook-panels layout top-tasks # switch (the current panels are saved first)
@@ -130,7 +130,9 @@ freelook-panels load original    # your panels before the first FreeLook layout
 ```
 
 Saved panels live in `~/.local/share/freelook/panel-backups/`, one folder per
-name. If you keep copies of `plasmashellrc` and
+name. Before a layout switch, the current panels are also copied to
+`auto/<date-time>`; the last five are kept, and `freelook-panels load` with no
+name brings back the last panels saved, automatic or not. If you keep copies of `plasmashellrc` and
 `plasma-org.kde.plasma.desktop-appletsrc` elsewhere, one folder per name,
 `freelook-panels import <folder>` copies them in without changing the folder.
 
