@@ -35,7 +35,8 @@ FreeLook is a way back to that desktop, on the free system it led me to.
 | **Color scheme** | The OpenWindows 3 palette: `#cccccc`, `#b7b7b7`, `#a0a0a0` and white | KDE color scheme |
 | **FreeLook Night** | An amber night variant, like an old terminal at night (base `#423b33`, cream text): color scheme, Plasma style, global theme, GTK 3 night theme and a night wallpaper. Choose FreeLook and FreeLook Night as the light and dark themes to switch between them, by hand or automatically | KDE color scheme, Plasma style, global theme, GTK 3 CSS |
 | **FreeLook Amber** | A Konsole color scheme like an amber phosphor terminal: the details differ by brightness, from deep orange to cream. Choose it in Konsole under *Settings > Edit Current Profile > Appearance* | Konsole color scheme |
-| **Global theme** | Applies all of the above in one click, including the title bar button layout | Plasma look-and-feel package |
+| **Global theme** | Applies all of the above in one click, including the title bar button layout, and the FreeLook panel when its desktop layout is chosen | Plasma look-and-feel package |
+| **Panels** | A top bar with the "Workspace ▽" menu, the window list, the pager, the tray and the clock, plus other layouts to try; `freelook-panels` saves and loads panels by name | Plasma scripts and a shell command |
 | **Wallpaper** | The OpenWindows blue, `#40a0c0` | Plasma wallpaper package |
 | **Splash screen** | While the session starts: a FreeLook notice window over the wallpaper, with a stopwatch whose hand turns, the current stage and a progress bar. Follows the day and the night | Part of the global themes |
 
@@ -144,7 +145,8 @@ name brings back the last panels saved, automatic or not. If you keep copies of 
 
 If any FreeLook component is in use, it first switches back to the Breeze
 global theme, the default wallpaper and the Breeze GTK theme, then removes
-every installed file.
+every installed file. Your saved panels
+(`~/.local/share/freelook/panel-backups/`) are kept.
 Use `--yes` to skip the confirmation.
 
 To just go back to the default look without removing anything, choose the
