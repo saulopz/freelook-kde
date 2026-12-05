@@ -233,8 +233,12 @@ A história completa está no [CHANGELOG.md](CHANGELOG.md) (em inglês).
 
 GPL-3.0-or-later. Veja o arquivo [LICENSE](LICENSE).
 
-As fontes Go em `fonts/Go/` são da Bigelow & Holmes, sem modificações, sob a
-licença BSD 3-Clause delas ([fonts/Go/LICENSE](fonts/Go/LICENSE)).
+As fontes Go em `fonts/Go/` são da Bigelow & Holmes, sob a licença BSD
+3-Clause delas ([fonts/Go/LICENSE](fonts/Go/LICENSE)). Elas têm uma
+modificação: glifos vazios, de largura zero, para o espaço de largura zero e
+mais seis caracteres invisíveis, para que nomes de arquivo longos, quebrados
+depois de "_" ou ".", mantenham o espaçamento entre linhas da Go. Veja
+[fonts/Go/README.md](fonts/Go/README.md).
 
 ### Marcas e originalidade
 

@@ -76,6 +76,13 @@ versions, each one tested on a real Plasma 6.8 session before the next.
   --apply` now changes only the font families to Go, Go Mono and bold Go, and
   `uninstall.sh` changes them back to Noto Sans and Hack; both keep every
   size.
+- Fonts: the Go fonts get empty, zero-width glyphs for the zero width space
+  (U+200B) and six other invisible characters. Dolphin and the desktop icons
+  put a zero-width space after "_" and "." to break long file names; Go had no
+  glyph for it, so Qt took it from a fallback font and those lines got almost
+  twice the line spacing. Found, diagnosed and fixed by Saulo, with his
+  script, now `tools/fix_go_fonts.py`; the license is unchanged and
+  `fonts/Go/README.md` records the change.
 - Konsole: the FreeLook Amber color scheme, in the spirit of the amber
   phosphor terminals. To stay retro without becoming flat, its colors are
   all amber, from deep orange to cream, and tell things apart by brightness,
