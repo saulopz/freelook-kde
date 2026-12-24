@@ -267,10 +267,15 @@ decisions, tested every step on my own machine, and Claude wrote most of
 the code.
 
 I know that the use of AI is a heated subject, in the KDE community too,
-and I respect those who think otherwise. That is why I did not publish
-FreeLook on the KDE Store: it lives here, on GitHub, for whoever finds it.
-If you want to try it, knowing all this, feel free. And if you like it,
-even better.
+and I respect those who think otherwise. For a long time FreeLook lived only
+here, on GitHub. But I use it every day, I like it a lot, and I wanted more
+people to be able to find it. So it is on the [KDE Store](https://store.kde.org/p/2385222) too, where its page
+says, right at the start, that it was made with AI assistance. The full
+FreeLook installs only from here, because some of its parts (the application
+style, which has to be compiled, the GTK theme, the fonts, the Konsole color
+scheme and `freelook-panels`) are not things the KDE Store can install. If
+you prefer not to use something made this way, I understand. If you want to
+try it, feel free. And if you like it, even better.
 
 *Saulo Popov Zambiasi*
 

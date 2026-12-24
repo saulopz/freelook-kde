@@ -204,10 +204,15 @@ decisões, testei cada passo na minha máquina, e o Claude escreveu a maior
 parte do código.
 
 Sei que o uso de IA é um tema polêmico, inclusive dentro da comunidade do
-KDE, e respeito quem pensa diferente. Por isso não publiquei o FreeLook na
-KDE Store: ele fica aqui, no GitHub, para quem o encontrar. Se você quiser
-experimentar, sabendo de tudo isso, fique à vontade. E se gostar, melhor
-ainda.
+KDE, e respeito quem pensa diferente. Por muito tempo, o FreeLook ficou só
+aqui, no GitHub. Mas eu uso o FreeLook todos os dias, gosto muito dele, e quis
+que mais gente pudesse encontrá-lo. Por isso ele está também na [KDE Store](https://store.kde.org/p/2385222), onde
+a página dele diz, logo no começo, que foi feito com assistência de IA. O
+FreeLook completo só se instala por aqui, porque algumas das peças dele (o
+estilo dos aplicativos, que precisa ser compilado, o tema GTK, as fontes, o
+esquema de cores do Konsole e o `freelook-panels`) não são coisas que a KDE
+Store consiga instalar. Se você preferir não usar algo feito assim, eu
+entendo. Se quiser experimentar, fique à vontade. E se gostar, melhor ainda.
 
 *Saulo Popov Zambiasi*
 
