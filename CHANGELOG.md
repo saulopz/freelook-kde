@@ -3,7 +3,7 @@
 FreeLook was built in a single long session on 2026-11-25, in small
 versions, each one tested on a real Plasma 6.8 session before the next.
 
-## 0.10 (in progress)
+## 0.10 (2026-12-24)
 
 - Window decoration: the window with the focus has its title framed between
   two black lines, each with a light line on the inside, as in OpenWindows;

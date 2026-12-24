@@ -86,7 +86,7 @@ aparecer na lista, instale-o (`sudo dnf install aurorae` no Fedora).
 Tudo é instalado só para o seu usuário, sem `sudo`.
 
 ```sh
-git clone <endereço-do-repositório> freelook
+git clone https://github.com/saulopz/freelook-kde.git freelook
 cd freelook
 ./install.sh --apply
 ```

@@ -85,7 +85,7 @@ does not show up, install it (`sudo dnf install aurorae` on Fedora).
 Everything is installed for the current user only; no root needed.
 
 ```sh
-git clone <repository-url> freelook
+git clone https://github.com/saulopz/freelook-kde.git freelook
 cd freelook
 ./install.sh --apply
 ```
