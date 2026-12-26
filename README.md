@@ -68,13 +68,13 @@ window menu. The pushpin on the right keeps the window above the others.
 ## Requirements
 
 - KDE Plasma 6 (developed against Plasma 6.8 and Qt 6.11; the style builds with Qt 6.4 or newer)
-- To build the application style: CMake, a C++17 compiler and the Qt 6 development package
+- To build the application style: CMake, make, a C++17 compiler and the Qt 6 development package
 
 ```sh
-sudo dnf install cmake gcc-c++ qt6-qtbase-devel      # Fedora
-sudo apt install cmake g++ qt6-base-dev              # Debian / Ubuntu
-sudo zypper install cmake gcc-c++ qt6-base-devel     # openSUSE
-sudo pacman -S cmake gcc qt6-base                    # Arch
+sudo dnf install cmake make gcc-c++ qt6-qtbase-devel      # Fedora
+sudo apt install cmake make g++ qt6-base-dev              # Debian / Ubuntu
+sudo zypper install cmake make gcc-c++ qt6-base-devel     # openSUSE
+sudo pacman -S --needed base-devel cmake qt6-base         # Arch
 ```
 
 On Plasma 6.3 and later, Aurorae ships as its own package. If the decoration

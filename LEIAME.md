@@ -69,13 +69,13 @@ Interface → Tema → System* para ele usar o FreeLook.
 ## Requisitos
 
 - KDE Plasma 6 (desenvolvido no Plasma 6.8 com Qt 6.11; o estilo compila com Qt 6.4 ou mais novo)
-- Para compilar o estilo dos programas: CMake, um compilador C++17 e o pacote de desenvolvimento do Qt 6
+- Para compilar o estilo dos programas: CMake, make, um compilador C++17 e o pacote de desenvolvimento do Qt 6
 
 ```sh
-sudo dnf install cmake gcc-c++ qt6-qtbase-devel      # Fedora
-sudo apt install cmake g++ qt6-base-dev              # Debian / Ubuntu
-sudo zypper install cmake gcc-c++ qt6-base-devel     # openSUSE
-sudo pacman -S cmake gcc qt6-base                    # Arch
+sudo dnf install cmake make gcc-c++ qt6-qtbase-devel      # Fedora
+sudo apt install cmake make g++ qt6-base-dev              # Debian / Ubuntu
+sudo zypper install cmake make gcc-c++ qt6-base-devel     # openSUSE
+sudo pacman -S --needed base-devel cmake qt6-base         # Arch
 ```
 
 A partir do Plasma 6.3, o Aurorae vem num pacote separado. Se a decoração não

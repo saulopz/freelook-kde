@@ -143,13 +143,14 @@ set_gtk_theme() {   # set_gtk_theme <name>
 STYLE_OK=0
 if [ "$BUILD_STYLE" = 1 ]; then
     step "Building the application style (C++)"
-    if ! command -v cmake >/dev/null 2>&1 || ! command -v c++ >/dev/null 2>&1; then
-        echo "    cmake or a C++ compiler is missing, so the application style was skipped."
+    if ! command -v cmake >/dev/null 2>&1 || ! command -v c++ >/dev/null 2>&1 \
+        || ! { command -v make || command -v ninja; } >/dev/null 2>&1; then
+        echo "    cmake, make or a C++ compiler is missing, so the application style was skipped."
         echo "    Install the build tools and run ./install.sh again:"
-        echo "      Fedora:         sudo dnf install cmake gcc-c++ qt6-qtbase-devel"
-        echo "      Debian/Ubuntu:  sudo apt install cmake g++ qt6-base-dev"
-        echo "      openSUSE:       sudo zypper install cmake gcc-c++ qt6-base-devel"
-        echo "      Arch:           sudo pacman -S cmake gcc qt6-base"
+        echo "      Fedora:         sudo dnf install cmake make gcc-c++ qt6-qtbase-devel"
+        echo "      Debian/Ubuntu:  sudo apt install cmake make g++ qt6-base-dev"
+        echo "      openSUSE:       sudo zypper install cmake make gcc-c++ qt6-base-devel"
+        echo "      Arch:           sudo pacman -S --needed base-devel cmake qt6-base"
     else
         BUILD="$SRC/style/build"
         if cmake -S "$SRC/style" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release >"$BUILD.log" 2>&1 \

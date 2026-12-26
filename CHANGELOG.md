@@ -3,6 +3,15 @@
 FreeLook was built in a single long session on 2026-11-25, in small
 versions, each one tested on a real Plasma 6.8 session before the next.
 
+## Unreleased
+
+- Install: the build needs `make` too, which some distributions do not ship
+  with the compiler (on Arch it comes in `base-devel`). The README lists it,
+  and install.sh now checks for it and says so, instead of a bare "The build
+  failed". Found thanks to a report on the KDE Store, and tested in an Arch
+  container.
+- Gallery: no deprecated `QApplication::fontMetrics()`.
+
 ## 0.10 (2026-12-24)
 
 - Window decoration: the window with the focus has its title framed between

@@ -219,7 +219,7 @@ static int testElevator()
         o.features = QStyleOptionViewItem::HasDisplay | QStyleOptionViewItem::HasDecoration;
         o.text = QStringLiteral("Downloads");
         o.decorationSize = QSize(16, 16);
-        o.fontMetrics = QApplication::fontMetrics();
+        o.fontMetrics = QFontMetrics(QApplication::font());
         o.font = QApplication::font();
         const int h = QApplication::style()->sizeFromContents(QStyle::CT_ItemViewItem, &o, QSize(), nullptr).height();
         check("list rows have room around a small icon", h >= 24);
